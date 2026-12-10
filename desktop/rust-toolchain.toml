@@ -1,0 +1,8 @@
+# The mobile targets are not listed, so desktop-only machines skip them. After
+# changing `channel`, run `rustup target add aarch64-linux-android` in `desktop/`
+# on machines that build Android, and `rustup target add aarch64-apple-ios` on
+# Macs that build iOS.
+[toolchain]
+channel = "1.96.0"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

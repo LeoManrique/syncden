@@ -1,0 +1,80 @@
+[package]
+name = "syncden-tauri"
+version.workspace = true
+description = "Syncden — secure file sync"
+authors = ["Leonardo Manrique"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# The library holds the logic (`run()` in lib.rs); the binary is a thin entrypoint.
+[lib]
+name = "syncden_tauri_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# On the same minor as `@tauri-apps/api` and `@tauri-apps/cli` in package.json:
+# `tauri dev` refuses a mismatch, so the three move together.
+tauri = { version = "2.12", features = [] }
+tauri-plugin-dialog = "2"
+# A second launch focuses the existing window instead of opening another.
+tauri-plugin-single-instance = "2"
+
+# The daemon <-> GUI wire contract this host forwards to the webview.
+syncden-ipc-contract.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "io-util"] }
+
+# Local IPC: HTTP/1.1 over the daemon's Unix socket or, on Windows, its named
+# pipe (the connector in ipc/client.rs).
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["client", "client-legacy", "http1", "tokio"] }
+http-body-util = "0.1"
+bytes = "1"
+
+# The updater's check of GitHub releases: a small blocking client with rustls.
+ureq = { version = "2", features = ["json"] }
+
+dirs = "5"
+urlencoding.workspace = true
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+
+[dev-dependencies]
+# Paused-clock tests of the phase latch bound (`start_paused`).
+tokio = { version = "1", features = ["test-util"] }
+
+[target.'cfg(unix)'.dependencies]
+hyperlocal = "0.9"
+# `setsid` for the daemon spawn (spawn.rs `detach`).
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+# The named-pipe connector: its `Service` trait, `ERROR_PIPE_BUSY`, and the
+# pipe name, which must match the daemon's `derive_pipe_name`.
+tower-service = "0.3"
+windows-sys = { version = "0.61", features = ["Win32_Foundation"] }
+sha2.workspace = true
+hex.workspace = true
+
+[features]
+# This feature is used for production builds where `devUrl` is not used.
+custom-protocol = ["tauri/custom-protocol"]
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Item names that repeat their module's name are idiomatic here (`window_state::WindowState`).
+module_name_repetitions = "allow"
+# Tauri command signatures are dictated by the framework.
+needless_pass_by_value = "allow"
+# Product names appear as prose in doc comments.
+doc_markdown = "allow"

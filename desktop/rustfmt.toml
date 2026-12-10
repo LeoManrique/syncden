@@ -1,0 +1,2 @@
+edition = "2024"
+# Stable options only, so `cargo fmt --check` works on the pinned toolchain.

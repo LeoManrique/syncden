@@ -1,0 +1,22 @@
+# Read by the bindings generator (`src/bin/uniffi-bindgen.rs`).
+
+[bindings.kotlin]
+package_name = "app.syncden.core"
+# Load the library through JNA's Android support and free Rust objects with
+# the platform's own cleaner instead of `java.lang.ref.Cleaner`.
+android = true
+android_cleaner = true
+generate_immutable_records = true
+
+[bindings.swift]
+# The Swift module the app imports (`import SyncdenCore`), and the C module
+# under it that the XCFramework carries (`scripts/build_ios_core.sh`). The
+# FFI module ships only inside the XCFramework: Xcode 27 refuses two Clang
+# modules with one name in a build.
+module_name = "SyncdenCore"
+ffi_module_name = "SyncdenCoreFFI"
+generate_immutable_records = true
+# The system frameworks the static library needs (`cargo rustc ... --
+# --print native-static-libs`), linked through the module map so the app
+# names none of them.
+link_frameworks = ["Security", "CoreFoundation"]

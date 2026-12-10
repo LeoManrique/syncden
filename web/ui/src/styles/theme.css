@@ -1,0 +1,414 @@
+/* The tokens and component classes every Syncden web UI shares, imported
+   after Tailwind. `@source` names this package's components, which an app's
+   automatic source detection does not reach. */
+@source "../";
+
+/* A phone: narrower than the desktop apps' smallest window (the contract's
+   `windowMinWidth`, 600 px), so a rule under it only ever reaches the web
+   apps. Wider layouts use Tailwind's own breakpoints. */
+@custom-variant phone (@media (width < 600px));
+
+/* Non-theme tokens (shared across all themes) */
+:root {
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  /* Radius scale. Tailwind's `rounded-sm/md/lg/xl` utilities read these same
+     variables, so a utility and a `var()` agree. */
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --radius-xl: 12px;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Each theme names its colour scheme, which picks a side of every
+   `light-dark()` below and the look of the browser's own controls. A root
+   without a theme (the web apps) follows the system's; the desktop apps
+   always set one. */
+:root {
+  color-scheme: light dark;
+}
+
+[data-theme="dark"],
+[data-theme="teal"] {
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* macOS Tahoe, light and dark: each token is its light value, then its dark
+   one. */
+:root {
+  --bg-primary: light-dark(#ffffff, #1e1e1e);
+  --bg-secondary: light-dark(#f5f5f7, #252525);
+  --bg-elevated: light-dark(#ffffff, #3a3a3c);
+
+  --surface-border: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+  --surface-border-strong: light-dark(rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.18));
+  --surface-hover: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06));
+
+  --text-primary: light-dark(#1d1d1f, #ffffff);
+  --text-secondary: light-dark(rgba(0, 0, 0, 0.62), rgba(255, 255, 255, 0.65));
+  --text-muted: light-dark(rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.48));
+  --text-faint: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.32));
+
+  --accent-primary: light-dark(#007aff, #0a84ff);
+  --accent-glow: light-dark(rgba(0, 122, 255, 0.15), rgba(10, 132, 255, 0.18));
+  --accent-subtle: light-dark(rgba(0, 122, 255, 0.08), rgba(10, 132, 255, 0.14));
+
+  --status-success: light-dark(#16a34a, #22c55e);
+  --status-success-bg: light-dark(rgba(22, 163, 74, 0.1), rgba(34, 197, 94, 0.14));
+  --status-warning: light-dark(#d97706, #f59e0b);
+  --status-warning-bg: light-dark(rgba(217, 119, 6, 0.1), rgba(245, 158, 11, 0.14));
+  --status-error: light-dark(#dc2626, #ef4444);
+  --status-error-bg: light-dark(rgba(220, 38, 38, 0.1), rgba(239, 68, 68, 0.14));
+  --status-info: light-dark(#2563eb, #3b82f6);
+  --status-info-bg: light-dark(rgba(37, 99, 235, 0.1), rgba(59, 130, 246, 0.14));
+  --status-purple: light-dark(#9333ea, #a855f7);
+  --status-purple-bg: light-dark(rgba(147, 51, 234, 0.1), rgba(168, 85, 247, 0.14));
+}
+
+/* Teal: a dark palette with a teal accent. It comes after the Tahoe palette,
+   whose root rule it overrides at the same specificity. */
+[data-theme="teal"] {
+  --bg-primary: #15181e;
+  --bg-secondary: #1c2028;
+  --bg-elevated: #2a2f38;
+
+  --surface-border: rgba(255, 255, 255, 0.08);
+  --surface-border-strong: rgba(255, 255, 255, 0.15);
+  --surface-hover: rgba(255, 255, 255, 0.06);
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-faint: #52525b;
+
+  --accent-primary: #2dd4bf;
+  --accent-glow: rgba(45, 212, 191, 0.15);
+  --accent-subtle: rgba(45, 212, 191, 0.08);
+
+  --status-success: #4ade80;
+  --status-success-bg: rgba(74, 222, 128, 0.12);
+  --status-warning: #fbbf24;
+  --status-warning-bg: rgba(251, 191, 36, 0.12);
+  --status-error: #f87171;
+  --status-error-bg: rgba(248, 113, 113, 0.12);
+  --status-info: #60a5fa;
+  --status-info-bg: rgba(96, 165, 250, 0.12);
+  --status-purple: #a78bfa;
+  --status-purple-bg: rgba(167, 139, 250, 0.12);
+}
+
+/* Base Styles */
+html {
+  background-color: var(--bg-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface-border-strong);
+  border-radius: 4px;
+}
+
+/* One notch up from the thumb's `--surface-border-strong`, per theme, so it
+   shows on every palette. */
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-faint);
+}
+
+/* Selection */
+::selection {
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+}
+
+/* Focus Ring */
+*:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* The system's monospaced face, for identifiers (version, device id, server
+   URL, hashes, folder paths) and the ignore lists. */
+.font-mono,
+code,
+pre,
+kbd,
+samp {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Card styles */
+.card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.card:hover {
+  border-color: var(--surface-border-strong);
+}
+
+/* Input styles */
+.input {
+  background: var(--bg-primary);
+  border: 1px solid var(--surface-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+/* A select draws no native control, whose metrics differ per engine (Safari's
+   is shorter than a text field), so it is the same box as a text field with
+   its own arrow: two gradient halves of a chevron in the muted text color. */
+select.input {
+  appearance: none;
+  padding-right: 24px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 13px) 50%, calc(100% - 9px) 50%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+
+.input::placeholder {
+  color: var(--text-faint);
+}
+
+.input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+  outline: none;
+}
+
+/* The `.btn:disabled` look: dimmed, plain cursor. */
+.input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Button styles */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 3px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  border: none;
+}
+
+/* A disabled button dims and stops reacting. Each variant's hover is gated on
+   `:not(:disabled)` rather than switching pointer events off, so a disabled
+   control keeps its tooltip. */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:not(:disabled):hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: var(--bg-elevated);
+  border: 1px solid var(--surface-border-strong);
+  color: var(--text-primary);
+}
+
+.btn-secondary:not(:disabled):hover {
+  background: var(--surface-hover);
+  border-color: var(--accent-primary);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:not(:disabled):hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.btn-danger {
+  background: var(--status-error-bg);
+  color: var(--status-error);
+  border: 1px solid transparent;
+}
+
+.btn-danger:not(:disabled):hover {
+  background: var(--status-error);
+  color: white;
+}
+
+/* Badge styles */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 9999px;
+}
+
+.badge-success {
+  background: var(--status-success-bg);
+  color: var(--status-success);
+}
+
+.badge-warning {
+  background: var(--status-warning-bg);
+  color: var(--status-warning);
+}
+
+.badge-error {
+  background: var(--status-error-bg);
+  color: var(--status-error);
+}
+
+.badge-neutral {
+  background: var(--surface-border);
+  color: var(--text-secondary);
+}
+
+/* Toggle switch */
+.toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--surface-border-strong);
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.toggle.active {
+  background: var(--accent-primary);
+  border-color: transparent;
+}
+
+/* The `.btn:disabled` look: the Settings page's unknown state. */
+.toggle:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* A sheet: the native `<dialog>` in the top layer, its scrim the `::backdrop`.
+   Tailwind's preflight zeroes the margin that centres a modal dialog, so
+   `margin: auto` is restored here. */
+.sheet-dialog {
+  margin: auto;
+  color: var(--text-primary);
+}
+
+.sheet-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  transition: transform var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+}
+
+.toggle.active .toggle-knob {
+  transform: translateX(20px);
+}
+
+/* Loading skeleton */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-elevated) 25%,
+    var(--surface-border-strong) 50%,
+    var(--bg-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.empty-state-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1rem;
+  opacity: 0.3;
+}
+
+.empty-state-title {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.empty-state-description {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}

@@ -1,0 +1,60 @@
+# Go build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Frontend (Node.js)
+node_modules/
+.svelte-kit/
+/web/*/build/
+# The web apps' builds the relay image ships (scripts/build_web.py)
+/relay/web-dist/
+
+# IDE
+.idea/
+.vscode/
+.claude/settings.local.json
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+.env.*.local
+.env.prod
+# Real deploy config (its .example template stays committed)
+.env.e2e-vps
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Debug
+debug/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Release output (scripts/deploy_releases.sh)
+/dist
+
+# Python (scripts/)
+__pycache__/
+*.pyc

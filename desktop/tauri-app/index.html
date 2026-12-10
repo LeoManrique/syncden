@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Syncden</title>
+    <script>
+        // Applies the persisted theme and its background before any stylesheet
+        // loads, so the first frame is drawn in the right theme. The colours are
+        // the `--bg-primary` values of `web/ui`'s theme.css; the theme store
+        // clears the inline background once the stylesheet applies.
+        (function () {
+            var bg = { dark: '#1e1e1e', light: '#ffffff', teal: '#15181e' }
+            var theme = 'dark'
+            try {
+                var stored = localStorage.getItem('syncden.theme')
+                if (Object.prototype.hasOwnProperty.call(bg, stored)) theme = stored
+            } catch (e) { /* storage unavailable: the default */ }
+            var root = document.documentElement
+            root.setAttribute('data-theme', theme)
+            root.style.backgroundColor = bg[theme]
+        })()
+    </script>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+<script src="./src/main.ts" type="module"></script>
+</body>
+</html>

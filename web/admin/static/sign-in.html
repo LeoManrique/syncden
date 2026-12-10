@@ -1,0 +1,263 @@
+<!doctype html>
+<!--
+  The operator console's sign-in, which the relay serves at any page path to
+  a browser without an operator's session. It stands alone, its style and
+  script inline (the relay allows the script by its hash). After the sign-in
+  it opens `?next=` when set, otherwise the page that was asked for.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Sign in · Syncden Operator</title>
+    <style>
+      /* The few tokens of @syncden/ui's theme this page uses. */
+      :root {
+        color-scheme: light dark;
+        --bg-primary: light-dark(#ffffff, #1e1e1e);
+        --bg-secondary: light-dark(#f5f5f7, #252525);
+        --surface-border: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+        --surface-border-strong: light-dark(rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.18));
+        --text-primary: light-dark(#1d1d1f, #ffffff);
+        --text-muted: light-dark(rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.48));
+        --accent-primary: light-dark(#007aff, #0a84ff);
+        --status-error: light-dark(#dc2626, #ef4444);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: min(88px, 12vh) 16px 16px;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        width: 100%;
+        max-width: 400px;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        text-align: center;
+        background: var(--bg-secondary);
+        border: 1px solid var(--surface-border);
+        border-radius: 14px;
+      }
+      @media (width < 600px) {
+        main {
+          padding: 20px;
+        }
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand-name {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--surface-border-strong);
+        color: var(--text-muted);
+      }
+      h1 {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+      .slot {
+        position: relative;
+        width: 100%;
+        min-height: 44px;
+        margin-top: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      #button {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+      #button.waiting {
+        visibility: hidden;
+      }
+      #status {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #status:empty {
+        display: none;
+      }
+      #error {
+        font-size: 12px;
+        color: var(--status-error);
+      }
+      #error:empty {
+        display: none;
+      }
+      button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--surface-border-strong);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#0a84ff" />
+          <g transform="translate(8 8) scale(.6667)" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </g>
+        </svg>
+        <span class="brand-name">Syncden</span>
+        <span class="badge">Operator</span>
+      </div>
+      <h1>Sign in to the console</h1>
+      <p>For Syncden’s operators only.</p>
+      <div class="slot">
+        <div id="button" class="waiting"></div>
+        <p id="status" role="status">Loading…</p>
+        <button id="retry" type="button" hidden>Try again</button>
+      </div>
+      <p id="error" role="alert"></p>
+    </main>
+    <script type="module">
+      const buttonSlot = document.getElementById('button')
+      const status = document.getElementById('status')
+      const error = document.getElementById('error')
+      const retry = document.getElementById('retry')
+
+      // The page to open after signing in: `?next=` when the browser resolves
+      // it to a page of this host, otherwise the page this one was served at,
+      // or the console's first page. Resolving it as the browser will is what
+      // catches `//host`, `/\host` and a tab or newline the URL parser drops.
+      function nextPage() {
+        const next = new URLSearchParams(location.search).get('next')
+        if (next && next.startsWith('/')) {
+          const url = new URL(next, location.origin)
+          if (url.origin === location.origin) return url.pathname + url.search + url.hash
+        }
+        return location.pathname === '/sign-in.html' ? '/' : location.pathname + location.search
+      }
+
+      function show(state, message = '') {
+        buttonSlot.classList.toggle('waiting', state !== 'ready')
+        buttonSlot.hidden = state === 'failed'
+        retry.hidden = state !== 'failed'
+        status.textContent = state === 'loading' ? 'Loading…' : state === 'signingIn' ? 'Signing in…' : ''
+        error.textContent = message
+      }
+
+      // Google's script draws the button and hands back an ID token, which
+      // the relay checks before it opens a session.
+      function loadGoogle() {
+        return new Promise((resolve, reject) => {
+          if (window.google?.accounts?.id) return resolve(window.google.accounts.id)
+          const script = document.createElement('script')
+          script.src = 'https://accounts.google.com/gsi/client'
+          script.async = true
+          script.onload = () => (window.google ? resolve(window.google.accounts.id) : reject(new Error('no API')))
+          script.onerror = () => {
+            script.remove()
+            reject(new Error('the Google sign-in script did not load'))
+          }
+          document.head.append(script)
+        })
+      }
+
+      async function signIn(response) {
+        show('signingIn')
+        let res
+        try {
+          res = await fetch('/api/v1/auth/login', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_token: response.credential }),
+          })
+        } catch {
+          return show('ready', 'Couldn’t reach Syncden. Check your connection and try again.')
+        }
+        if (res.ok) return location.replace(nextPage())
+        const body = await res.json().catch(() => ({}))
+        if (body.code === 'not_an_operator') return show('ready', 'This Google account can’t use the console.')
+        if (res.status === 401) return show('ready', 'Syncden couldn’t confirm this Google sign-in. Try again.')
+        if (res.status === 429) return show('ready', 'Too many sign-in attempts. Wait a minute, then try again.')
+        if (res.status >= 500) return show('ready', 'Syncden couldn’t sign you in right now. Try again in a moment.')
+        show('ready', 'This sign-in didn’t work. Reload the page and try again.')
+      }
+
+      async function start() {
+        show('loading')
+        try {
+          const res = await fetch('/api/v1/auth/config', { credentials: 'same-origin' })
+          if (!res.ok) throw new Error(`config ${res.status}`)
+          const { google_client_id } = await res.json()
+          const google = await loadGoogle()
+          google.initialize({ client_id: google_client_id, callback: signIn })
+          const dark = matchMedia('(prefers-color-scheme: dark)').matches
+          google.renderButton(buttonSlot, {
+            type: 'standard',
+            theme: dark ? 'filled_black' : 'outline',
+            size: 'large',
+            text: 'signin_with',
+            shape: 'rectangular',
+            width: Math.min(400, Math.max(200, buttonSlot.clientWidth)),
+          })
+          show('ready')
+        } catch (err) {
+          console.warn('Google sign-in did not start:', err)
+          show('failed', 'Google sign-in didn’t load.')
+        }
+      }
+
+      retry.addEventListener('click', () => void start())
+      void start()
+    </script>
+  </body>
+</html>

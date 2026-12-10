@@ -1,0 +1,52 @@
+[package]
+name = "syncden-uniffi"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+build = "build.rs"
+
+# `cdylib` is the library an app loads (`libsyncden_uniffi.so`); `lib` lets
+# `cargo test` link the same code on a desktop.
+[lib]
+name = "syncden_uniffi"
+path = "src/lib.rs"
+crate-type = ["cdylib", "lib"]
+
+# The bindings generator, run from `desktop/` against the built library:
+#   cargo run -p syncden-uniffi --features cli --bin uniffi-bindgen -- \
+#     generate --language kotlin --no-format --out-dir <dir> <path to the library>
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["cli"]
+
+[features]
+# Only the generator needs UniFFI's command line; the library never links it.
+cli = ["uniffi/cli"]
+# Test hook: the core's `e2e-remote` feature (`scripts/build_ios_core.sh --e2e`).
+e2e-remote = ["syncden-core/e2e-remote"]
+
+[dependencies]
+syncden-core.workspace = true
+uniffi.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni.workspace = true
+paranoid-android.workspace = true
+tracing-subscriber.workspace = true
+
+[target.'cfg(target_os = "ios")'.dependencies]
+oslog.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+syncden-ipc-contract.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

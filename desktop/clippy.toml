@@ -1,0 +1,10 @@
+# Test code may unwrap and expect; production code stays panic-free.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+# Every HTTPS client starts from `tls::http_client_builder`, which applies the
+# host's certificate trust. Without it, Android panics on the first handshake.
+disallowed-methods = [
+    { path = "reqwest::Client::new", reason = "start from `tls::http_client_builder`" },
+    { path = "reqwest::Client::builder", reason = "start from `tls::http_client_builder`" },
+    { path = "reqwest::get", reason = "use a client from `tls::http_client_builder`" },
+]

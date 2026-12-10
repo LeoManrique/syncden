@@ -1,0 +1,13 @@
+{
+  "name": "syncden-web",
+  "private": true,
+  "license": "FSL-1.1-ALv2",
+  "scripts": {
+    "check": "pnpm -r check",
+    "test": "pnpm -r test"
+  },
+  "engines": {
+    "node": ">=22.17",
+    "pnpm": ">=12"
+  }
+}

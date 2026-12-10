@@ -1,0 +1,26 @@
+{
+  "name": "@syncden/ui",
+  "private": true,
+  "version": "0.0.0",
+  "license": "FSL-1.1-ALv2",
+  "type": "module",
+  "exports": {
+    "./*.svelte": "./src/*.svelte",
+    "./*.css": "./src/*.css",
+    "./*.ts": "./src/*.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "svelte": "^5.57.1"
+  },
+  "devDependencies": {
+    "svelte": "^5.57.1",
+    "svelte-check": "^4.7.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.3"
+  }
+}

@@ -1,0 +1,6 @@
+/target
+/gen/schemas
+
+# The daemon sidecar staged for the NSIS installer build, suffixed with the
+# target triple. A build artifact.
+/binaries

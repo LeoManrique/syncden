@@ -1,0 +1,10 @@
+# Written by scripts/build_ios_core.sh.
+/SyncdenCore/SyncdenCoreFFI.xcframework/
+/SyncdenCore/Sources/
+/SyncdenCore/Core.xcconfig
+
+# Xcode and SwiftPM state.
+/build/
+xcuserdata/
+.build/
+.swiftpm/

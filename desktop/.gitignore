@@ -1,0 +1,5 @@
+# Cargo build output (shared workspace target dir for all members:
+# daemon/core, daemon/syncdend, tauri-app/src-tauri).
+/target
+
+# Cargo.lock is committed: this workspace ships binaries, not a library.

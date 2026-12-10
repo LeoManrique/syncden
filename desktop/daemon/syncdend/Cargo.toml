@@ -1,0 +1,20 @@
+[package]
+name = "syncdend"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "syncdend"
+path = "src/main.rs"
+
+[dependencies]
+syncden-core.workspace = true
+tokio.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+
+[lints]
+workspace = true

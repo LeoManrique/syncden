@@ -1,0 +1,7 @@
+# Ignore everything by default
+*
+
+# The relay's module, with the web apps' builds in relay/web-dist, but not its
+# env files, which hold secrets.
+!relay/
+relay/.env*

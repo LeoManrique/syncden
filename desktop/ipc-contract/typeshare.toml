@@ -1,0 +1,23 @@
+# typeshare configuration for the IPC contract, read by `scripts/gen_ipc_contract.sh`.
+
+[swift]
+# No type prefix: the generated structs are the Swift apps' model layer.
+prefix = ""
+# Equatable and Hashable for SwiftUI diffing, Sendable to cross actors.
+default_decorators = ["Equatable", "Hashable", "Sendable"]
+
+[typescript]
+
+# The crate's wire-integer aliases (`lib.rs`): typeshare refuses bare i64/u64.
+[swift.type_mappings]
+"Int64" = "Int64"
+"UInt64" = "UInt64"
+
+[typescript.type_mappings]
+"Int64" = "number"
+"UInt64" = "number"
+
+# Generates `kotlinx.serialization` data classes; the script passes the package.
+[kotlin.type_mappings]
+"Int64" = "Long"
+"UInt64" = "ULong"

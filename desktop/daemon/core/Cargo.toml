@@ -1,0 +1,67 @@
+[package]
+name = "syncden-core"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "syncden_core"
+path = "src/lib.rs"
+
+[features]
+# Test hook: serves an embedded core's IPC router and file commands over TCP
+# (`e2e_remote`). Off unless a test build enables it.
+e2e-remote = []
+
+[dependencies]
+tokio.workspace = true
+tokio-util.workspace = true
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+syncden-ipc-contract.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tracing-appender.workspace = true
+tower.workspace = true
+rustix.workspace = true
+jiff.workspace = true
+rusqlite.workspace = true
+uuid.workspace = true
+serde_norway.workspace = true
+sha2.workspace = true
+hex.workspace = true
+indexmap.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+notify.workspace = true
+aes-siv.workspace = true
+zeroize.workspace = true
+hkdf.workspace = true
+base64.workspace = true
+futures-util.workspace = true
+
+# The crate has no backend for Android or iOS, so it does not compile for those
+# targets; `os::trash` removes the file there instead.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+trash.workspace = true
+
+# Unix only: Windows has no RLIMIT_NOFILE, and `os::open_files` is a no-op there.
+[target.'cfg(unix)'.dependencies]
+rlimit.workspace = true
+
+# Windows only: a node's file ID and its volume's file system (`os::file_info`).
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[dev-dependencies]
+# Paused-clock tests (`start_paused`). Test builds only.
+tokio = { workspace = true, features = ["test-util"] }
+rcgen.workspace = true
+
+[lints]
+workspace = true

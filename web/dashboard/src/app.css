@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "@syncden/ui/styles/theme.css";
+
+/* A page's heading takes focus after each navigation (PageHeader), so a
+   screen reader starts on the new page. It is not a control, so it draws no
+   focus ring. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}

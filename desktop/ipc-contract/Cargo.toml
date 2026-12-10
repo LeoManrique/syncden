@@ -1,0 +1,27 @@
+[package]
+name = "syncden-ipc-contract"
+description = "The syncdend <-> GUI IPC wire contract: every route, push event, request and response type"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "syncden_ipc_contract"
+path = "src/lib.rs"
+
+# Prints the client-policy constants, which `typeshare` cannot generate, as a
+# source file for each client (`scripts/gen_ipc_contract.sh`).
+[[bin]]
+name = "ipc-contract-constants"
+path = "src/bin/ipc-contract-constants.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+typeshare-annotation.workspace = true
+urlencoding.workspace = true
+
+[lints]
+workspace = true

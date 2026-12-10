@@ -1,0 +1,9 @@
+packages:
+  - web/*
+  - desktop/tauri-app
+
+# The install scripts allowed to run; any other one fails the install.
+# Vite pulls in esbuild as an optional peer; its script checks that its
+# platform binary is in place.
+allowBuilds:
+  esbuild: true

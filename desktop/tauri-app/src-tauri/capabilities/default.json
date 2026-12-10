@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capabilities for the main window. App-defined commands are accessible without a permission; core:default grants the event listen/emit bus used by the IPC client fan-out.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

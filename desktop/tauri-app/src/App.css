@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "@syncden/ui/styles/theme.css";
+
+/* A desktop app's text is not selectable, as in a native window; what the user
+   types or copies is. */
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea, [contenteditable="true"], code, pre, .font-mono {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* A file tree's row. */
+.tree-item {
+  transition: background var(--transition-fast);
+}
+
+.tree-item:hover {
+  background: var(--surface-hover);
+}
